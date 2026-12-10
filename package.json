@@ -1,6 +1,6 @@
 {
   "name": "isent-mcp",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "The isent MCP server: every isent email API operation as a tool, over stdio.",
   "license": "MIT",
   "homepage": "https://isent.dev/docs",

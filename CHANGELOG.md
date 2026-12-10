@@ -1,1 +1,16 @@
 # Changelog
+
+## 1.0.0 (2026-12-10)
+
+
+### Features
+
+* first release of isent-mcp ([5f75c71](https://github.com/isent-dev/isent-mcp/commit/5f75c7143f4c46a1efe6c4f4fc658eafffc314cb))
+
+
+### Bug Fixes
+
+* avoid polynomial regex in OpenAPI path parameter replacement ([#3](https://github.com/isent-dev/isent-mcp/issues/3)) ([fef990b](https://github.com/isent-dev/isent-mcp/commit/fef990b5256995949b6c88783058fb00d406a50f))
+* **deps:** Use the scoped Node SDK and commit the Bun lockfile ([#4](https://github.com/isent-dev/isent-mcp/issues/4)) ([b7a3f14](https://github.com/isent-dev/isent-mcp/commit/b7a3f147b2ccd4c81c2034dfac834fce3a1d6606))
+
+## Changelog
