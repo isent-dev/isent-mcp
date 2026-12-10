@@ -197,4 +197,4 @@ jobs:
       - name: Verify isent-mcp provenance on npm
         env:
           VERSION: ${{ needs.release-please.outputs.version || needs.check-ref.outputs.version }}
-        run: node scripts/release/registry.mjs npm --name isent-mcp --version "$VERSION" --dir . --require-published
+        run: node scripts/release/registry.mjs npm --name isent-mcp --version "$VERSION" --dir . --wait 480 --require-published

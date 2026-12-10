@@ -1,10 +1,10 @@
 import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Isent } from "@isent/isent";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { Isent } from "isent";
 import { afterEach, describe, expect, it } from "vitest";
 import { createIsentMcpServer, type IsentMcpServerOptions, TOOLS, VERSION } from "../src/index";
 import { REDACTED, selectTools } from "../src/tools/index";
