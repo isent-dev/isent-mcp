@@ -353,7 +353,7 @@ function encodePathSegment(value: string): string {
 
 /** The request for a tool call. Arguments are expected to have passed the tool's inputSchema. */
 export function buildRequest(operation: OperationBinding, args: Record<string, unknown> = {}): BuiltRequest {
-  const path = operation.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
+  const path = operation.path.replace(/\{([^{}]+)\}/g, (_, name: string) => {
     const value = args[name];
     if (typeof value !== "string" && typeof value !== "number") throw new ToolInputError(`\`${name}\` is required.`);
     const text = String(value);
