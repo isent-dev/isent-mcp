@@ -1,0 +1,57 @@
+name: Check OpenAPI drift
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-ref:
+    name: Check main ref
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require exact case-sensitive refs/heads/main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error title=Check refused::Check OpenAPI drift must run on exact refs/heads/main (got $REF)."
+            exit 1
+          fi
+
+  check-drift:
+    name: Check OpenAPI contract drift (read-only)
+    needs: check-ref
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Fetch live OpenAPI document
+        run: curl --fail --silent --show-error --location --retry 3 --max-time 60 https://isent.dev/api/openapi/sdk.json --output "$RUNNER_TEMP/sdk.json"
+      - name: Format and diff against committed openapi/isent.openapi.json
+        run: |
+          node scripts/format-openapi.mjs "$RUNNER_TEMP/sdk.json"
+          if ! git diff --quiet -- openapi/isent.openapi.json; then
+            git diff --stat -- openapi/isent.openapi.json
+            echo "::error title=OpenAPI contract drift::Live https://isent.dev/api/openapi/sdk.json differs from committed openapi/isent.openapi.json."
+            exit 1
+          fi
+          echo "openapi/isent.openapi.json matches https://isent.dev/api/openapi/sdk.json"

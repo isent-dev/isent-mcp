@@ -1,0 +1,1137 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateTools > matches the snapshot of names, titles, arguments and annotations 1`] = `
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create an API key",
+    },
+    "arguments": [
+      "name",
+      "permission",
+      "domain_id",
+      "mode",
+    ],
+    "name": "api_keys_create",
+    "operation": "POST /api-keys",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Revoke an API key",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "api_keys_delete",
+    "operation": "DELETE /api-keys/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List API keys",
+    },
+    "arguments": [],
+    "name": "api_keys_list",
+    "operation": "GET /api-keys",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Cancel a broadcast",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "broadcasts_cancel",
+    "operation": "POST /broadcasts/{id}/cancel",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a broadcast",
+    },
+    "arguments": [
+      "name",
+      "segment_id",
+      "topic_id",
+      "template_id",
+      "from",
+      "reply_to",
+      "subject",
+      "preview_text",
+      "html",
+      "text",
+    ],
+    "name": "broadcasts_create",
+    "operation": "POST /broadcasts",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a broadcast",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "broadcasts_delete",
+    "operation": "DELETE /broadcasts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a broadcast",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "broadcasts_get",
+    "operation": "GET /broadcasts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List broadcasts",
+    },
+    "arguments": [
+      "limit",
+      "after",
+    ],
+    "name": "broadcasts_list",
+    "operation": "GET /broadcasts",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Send or schedule a broadcast",
+    },
+    "arguments": [
+      "id",
+      "scheduled_at",
+    ],
+    "name": "broadcasts_send",
+    "operation": "POST /broadcasts/{id}/send",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a draft broadcast",
+    },
+    "arguments": [
+      "id",
+      "name",
+      "segment_id",
+      "topic_id",
+      "template_id",
+      "from",
+      "reply_to",
+      "subject",
+      "preview_text",
+      "html",
+      "text",
+    ],
+    "name": "broadcasts_update",
+    "operation": "PATCH /broadcasts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a contact",
+    },
+    "arguments": [
+      "email",
+      "first_name",
+      "last_name",
+      "unsubscribed",
+      "properties",
+      "topics",
+      "segment_ids",
+    ],
+    "name": "contacts_create",
+    "operation": "POST /contacts",
+    "output": "yes",
+    "required": [
+      "email",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a contact",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "contacts_delete",
+    "operation": "DELETE /contacts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a contact",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "contacts_get",
+    "operation": "GET /contacts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List contacts",
+    },
+    "arguments": [
+      "search",
+      "segment_id",
+      "limit",
+      "after",
+    ],
+    "name": "contacts_list",
+    "operation": "GET /contacts",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List a contact's topic subscriptions",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "contacts_topics_list",
+    "operation": "GET /contacts/{id}/topics",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Subscribe or unsubscribe a contact from topics",
+    },
+    "arguments": [
+      "id",
+      "topics",
+    ],
+    "name": "contacts_topics_update",
+    "operation": "PATCH /contacts/{id}/topics",
+    "output": "yes",
+    "required": [
+      "id",
+      "topics",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a contact",
+    },
+    "arguments": [
+      "id",
+      "first_name",
+      "last_name",
+      "unsubscribed",
+      "properties",
+      "topics",
+    ],
+    "name": "contacts_update",
+    "operation": "PATCH /contacts/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Add a domain",
+    },
+    "arguments": [
+      "name",
+      "region",
+      "return_path",
+      "open_tracking",
+      "click_tracking",
+      "tls",
+      "tracking_subdomain",
+      "receiving",
+    ],
+    "name": "domains_create",
+    "operation": "POST /domains",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a domain",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "domains_delete",
+    "operation": "DELETE /domains/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a domain",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "domains_get",
+    "operation": "GET /domains/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List domains",
+    },
+    "arguments": [],
+    "name": "domains_list",
+    "operation": "GET /domains",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a domain",
+    },
+    "arguments": [
+      "id",
+      "open_tracking",
+      "click_tracking",
+      "tls",
+      "tracking_subdomain",
+      "sending",
+      "receiving",
+      "ip_pool",
+      "dedicated_ip_id",
+    ],
+    "name": "domains_update",
+    "operation": "PATCH /domains/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Verify a domain",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "domains_verify",
+    "operation": "POST /domains/{id}/verify",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Send a batch",
+    },
+    "arguments": [
+      "idempotency_key",
+      "emails",
+    ],
+    "name": "emails_batch",
+    "operation": "POST /emails/batch",
+    "output": "yes",
+    "required": [
+      "emails",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Cancel a scheduled email",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "emails_cancel",
+    "operation": "POST /emails/{id}/cancel",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve an email",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "emails_get",
+    "operation": "GET /emails/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List sent emails",
+    },
+    "arguments": [
+      "limit",
+      "after",
+    ],
+    "name": "emails_list",
+    "operation": "GET /emails",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Send an email",
+    },
+    "arguments": [
+      "idempotency_key",
+      "from",
+      "to",
+      "cc",
+      "bcc",
+      "reply_to",
+      "subject",
+      "html",
+      "text",
+      "tags",
+      "headers",
+      "attachments",
+      "scheduled_at",
+      "template",
+    ],
+    "name": "emails_send",
+    "operation": "POST /emails",
+    "output": "yes",
+    "required": [
+      "to",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Reschedule an email",
+    },
+    "arguments": [
+      "id",
+      "scheduled_at",
+    ],
+    "name": "emails_update",
+    "operation": "PATCH /emails/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+      "scheduled_at",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Send an event",
+    },
+    "arguments": [
+      "idempotency_key",
+      "event",
+      "contact_id",
+      "email",
+      "payload",
+    ],
+    "name": "events_send",
+    "operation": "POST /events",
+    "output": "yes",
+    "required": [
+      "event",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Add contacts to a segment",
+    },
+    "arguments": [
+      "id",
+      "contact_ids",
+      "emails",
+    ],
+    "name": "segments_contacts_add",
+    "operation": "POST /segments/{id}/contacts",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Remove a contact from a segment",
+    },
+    "arguments": [
+      "id",
+      "contactId",
+    ],
+    "name": "segments_contacts_remove",
+    "operation": "DELETE /segments/{id}/contacts/{contactId}",
+    "output": "yes",
+    "required": [
+      "id",
+      "contactId",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a segment",
+    },
+    "arguments": [
+      "name",
+      "filter",
+    ],
+    "name": "segments_create",
+    "operation": "POST /segments",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a segment",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "segments_delete",
+    "operation": "DELETE /segments/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a segment",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "segments_get",
+    "operation": "GET /segments/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List segments",
+    },
+    "arguments": [],
+    "name": "segments_list",
+    "operation": "GET /segments",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a segment",
+    },
+    "arguments": [
+      "id",
+      "name",
+      "filter",
+    ],
+    "name": "segments_update",
+    "operation": "PATCH /segments/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Suppress an address",
+    },
+    "arguments": [
+      "email",
+      "detail",
+    ],
+    "name": "suppressions_create",
+    "operation": "POST /suppressions",
+    "output": "yes",
+    "required": [
+      "email",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Remove a suppression",
+    },
+    "arguments": [
+      "email",
+    ],
+    "name": "suppressions_delete",
+    "operation": "DELETE /suppressions/{email}",
+    "output": "yes",
+    "required": [
+      "email",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List suppressions",
+    },
+    "arguments": [
+      "reason",
+      "search",
+      "limit",
+      "after",
+    ],
+    "name": "suppressions_list",
+    "operation": "GET /suppressions",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a template",
+    },
+    "arguments": [
+      "name",
+      "alias",
+      "subject",
+      "preview_text",
+      "from",
+      "reply_to",
+      "html",
+      "text",
+      "variables",
+    ],
+    "name": "templates_create",
+    "operation": "POST /templates",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a template",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "templates_delete",
+    "operation": "DELETE /templates/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a template",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "templates_get",
+    "operation": "GET /templates/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List templates",
+    },
+    "arguments": [],
+    "name": "templates_list",
+    "operation": "GET /templates",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Publish a template",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "templates_publish",
+    "operation": "POST /templates/{id}/publish",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a template",
+    },
+    "arguments": [
+      "id",
+      "name",
+      "alias",
+      "subject",
+      "preview_text",
+      "from",
+      "reply_to",
+      "html",
+      "text",
+      "variables",
+    ],
+    "name": "templates_update",
+    "operation": "PATCH /templates/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a topic",
+    },
+    "arguments": [
+      "name",
+      "description",
+      "default_subscription",
+      "visibility",
+    ],
+    "name": "topics_create",
+    "operation": "POST /topics",
+    "output": "yes",
+    "required": [
+      "name",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a topic",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "topics_delete",
+    "operation": "DELETE /topics/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a topic",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "topics_get",
+    "operation": "GET /topics/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List topics",
+    },
+    "arguments": [],
+    "name": "topics_list",
+    "operation": "GET /topics",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a topic",
+    },
+    "arguments": [
+      "id",
+      "name",
+      "description",
+      "default_subscription",
+      "visibility",
+    ],
+    "name": "topics_update",
+    "operation": "PATCH /topics/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Create a webhook endpoint",
+    },
+    "arguments": [
+      "url",
+      "events",
+      "description",
+    ],
+    "name": "webhooks_create",
+    "operation": "POST /webhooks",
+    "output": "yes",
+    "required": [
+      "url",
+      "events",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Delete a webhook endpoint",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "webhooks_delete",
+    "operation": "DELETE /webhooks/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List deliveries",
+    },
+    "arguments": [
+      "id",
+      "limit",
+      "after",
+    ],
+    "name": "webhooks_deliveries_list",
+    "operation": "GET /webhooks/{id}/deliveries",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Replay a delivery",
+    },
+    "arguments": [
+      "id",
+      "deliveryId",
+    ],
+    "name": "webhooks_deliveries_replay",
+    "operation": "POST /webhooks/{id}/deliveries/{deliveryId}/replay",
+    "output": "yes",
+    "required": [
+      "id",
+      "deliveryId",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a webhook endpoint",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "webhooks_get",
+    "operation": "GET /webhooks/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List webhook endpoints",
+    },
+    "arguments": [],
+    "name": "webhooks_list",
+    "operation": "GET /webhooks",
+    "output": "yes",
+    "required": [],
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Rotate the signing secret",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "webhooks_rotate_secret",
+    "operation": "POST /webhooks/{id}/rotate-secret",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Send a test event",
+    },
+    "arguments": [
+      "id",
+      "event",
+    ],
+    "name": "webhooks_test",
+    "operation": "POST /webhooks/{id}/test",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Update a webhook endpoint",
+    },
+    "arguments": [
+      "id",
+      "url",
+      "events",
+      "description",
+      "status",
+    ],
+    "name": "webhooks_update",
+    "operation": "PATCH /webhooks/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+]
+`;
