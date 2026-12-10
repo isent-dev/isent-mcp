@@ -1,5 +1,5 @@
+import { Isent, IsentError, type IsentOptions } from "@isent/isent";
 import { type CallToolResult, fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
-import { Isent, IsentError, type IsentOptions } from "isent";
 import { type AttachmentBudget, anchorAllowedDirs, FileAccessError, MAX_ATTACHMENT_BYTES, readAllowedFile } from "./files";
 import generated from "./generated/tools.json" with { type: "json" };
 import {
