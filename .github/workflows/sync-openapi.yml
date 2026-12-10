@@ -1,0 +1,70 @@
+name: Sync OpenAPI
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-ref:
+    name: Check main ref
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require exact case-sensitive refs/heads/main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error title=Sync refused::Sync OpenAPI must run on exact refs/heads/main (got $REF)."
+            exit 1
+          fi
+
+  sync:
+    needs: check-ref
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Fetch the document
+        run: curl --fail --silent --show-error --location --retry 3 --max-time 60 https://isent.dev/api/openapi/sdk.json --output "$RUNNER_TEMP/sdk.json"
+      - name: Write it in the committed format
+        run: node scripts/format-openapi.mjs "$RUNNER_TEMP/sdk.json"
+      - name: Show the change
+        run: git diff --stat
+      - name: Make sure the openapi label exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh label create openapi --repo "$GITHUB_REPOSITORY" --force --color 1d76db --description "The OpenAPI contract changed"
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.SYNC_TOKEN || secrets.RELEASE_PR_TOKEN || github.token }}
+          branch: sync/openapi
+          delete-branch: true
+          add-paths: openapi/isent.openapi.json
+          commit-message: Sync the OpenAPI contract from isent.dev
+          title: Sync the OpenAPI contract from isent.dev
+          body: |
+            The SDK OpenAPI document served at https://isent.dev/api/openapi/sdk.json changed.
+
+            Review the diff, then update the SDK, its types, and tests/contract/scenarios.json to match before merging.
+          labels: openapi
