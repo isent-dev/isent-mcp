@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/isent-dev/isent-mcp/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* expose signed-in workspaces over stdio ([#5](https://github.com/isent-dev/isent-mcp/issues/5)) ([2741109](https://github.com/isent-dev/isent-mcp/commit/274110902da36336b543a3e7b9e81bf6745fb91c))
+
 ## 1.0.0 (2026-12-10)
 
 
