@@ -67,6 +67,8 @@ export class NotVerified extends Error {
   }
 }
 
+class NpmProvenancePending extends NotVerified {}
+
 const sameRepo = (value) => typeof value === "string" && value.toLowerCase() === REPOSITORY;
 const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], ...options });
 
@@ -1655,16 +1657,18 @@ export const verifyNpm = async (name, version, { repo = REPOSITORY, fetchImpl = 
   const id = `${name}@${version}`;
   const page = `https://www.npmjs.com/package/${name}/v/${version}`;
   const fail = (reason) => new NotVerified("npm", id, reason, page);
+  const pending = (reason) => new NpmProvenancePending("npm", id, reason, page);
   const meta = JSON.parse(exec("npm", ["view", id, "--json"]));
   const integrity = meta.dist?.integrity;
   const url = meta.dist?.attestations?.url;
-  if (!url) throw fail("it has no provenance attestation");
+  if (!url) throw pending("it has no provenance attestation");
   const attestations = await get(url, { fetchImpl });
+  if (attestations.status === 404) throw pending("its attestation bundle is not available yet");
   if (attestations.status !== 200) throw fail(`its attestations could not be read (${attestations.status})`);
   const fetchedProvenances = (attestations.body.attestations ?? []).filter((a) =>
     String(a?.predicateType).startsWith("https://slsa.dev/provenance/"),
   );
-  if (fetchedProvenances.length === 0) throw fail("it has no SLSA provenance");
+  if (fetchedProvenances.length === 0) throw pending("it has no SLSA provenance");
   let auditedBundles;
   try {
     auditedBundles = audit(name, version, { tarball: meta.dist?.tarball, integrity, exec });
@@ -1911,11 +1915,23 @@ const main = async ([registry, ...args]) => {
   const requirePublished = Boolean(options.requirePublished);
   delete options.requirePublished;
   const deadline = Date.now() + wait * 1000;
-  let result = await check(options);
+  const checkRelease = async () => {
+    try {
+      return await check(options);
+    } catch (error) {
+      // npm can list the package before its attestation reaches the public registry.
+      // This is only retryable after a publish, and never treated as permission to upload again.
+      if (registry === "npm" && requirePublished && wait > 0 && Date.now() < deadline && error instanceof NpmProvenancePending) {
+        return { published: false, note: `${options.name}@${options.version}: waiting for npm provenance` };
+      }
+      throw error;
+    }
+  };
+  let result = await checkRelease();
   while (wait > 0 && !result.published && Date.now() < deadline) {
     console.log(result.note);
-    await new Promise((done) => setTimeout(done, 30_000));
-    result = await check(options);
+    await new Promise((done) => setTimeout(done, Math.min(30_000, deadline - Date.now())));
+    result = await checkRelease();
   }
   if (wait > 0 && !result.published) throw new Error(`${options.version} is still not listed on ${registry} after ${wait} seconds`);
   if (requirePublished && !result.published) {
