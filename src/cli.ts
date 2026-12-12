@@ -11,6 +11,7 @@ import { resolveAllowedDirs } from "./files";
 import { createIsentMcpServer, TOOLS } from "./server";
 import { parseToolGroups, selectTools, TOOL_GROUPS } from "./tools/index";
 import { VERSION } from "./version";
+import { serveWorkspace } from "./workspace";
 
 const GROUP_HELP = Object.entries(TOOL_GROUPS)
   .map(([name, description]) => `  ${name.padEnd(24)}  ${description}`)
@@ -31,6 +32,7 @@ Options:
                             "${delimiter}"-separated, repeatable). Without it (or on Windows), attachments must carry
                             their base64 content.
   --api-key-env NAME        Read the API key from this environment variable (default ISENT_API_KEY).
+  --workspace PROFILE       Use the workspace connected by isent workspace login --profile PROFILE.
   --list-tools              Print the tools these options register, then exit.
   -h, --help                Show this help.
   -v, --version             Show the version.
@@ -67,6 +69,18 @@ async function main(): Promise<void> {
   }
   if (values.version) {
     process.stdout.write(`${VERSION}\n`);
+    return;
+  }
+  if (values.workspace !== undefined) {
+    if (values.enable || values["allowed-file-dirs"] || values["api-key-env"]) {
+      fail("--workspace uses hosted workspace tools. API-key groups and local attachment paths are available in API-key mode.");
+    }
+    await serveWorkspace({
+      profile: values.workspace,
+      readOnly: values["read-only"] === true,
+      allowDestructive: values["allow-destructive"] === true,
+      listTools: values["list-tools"] === true,
+    });
     return;
   }
   const { groups, unknown } = parseToolGroups([...(values.enable ?? []), process.env.ISENT_MCP_ENABLE ?? ""]);
@@ -114,6 +128,7 @@ function parse() {
       "allow-destructive": { type: "boolean" },
       "allowed-file-dirs": { type: "string", multiple: true },
       "api-key-env": { type: "string" },
+      workspace: { type: "string" },
       "list-tools": { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },

@@ -7,6 +7,17 @@ time, and every call goes through the [`isent`](../isent) TypeScript SDK.
 The hosted server, at `https://isent.dev/mcp` over Streamable HTTP, uses the same tool definitions (see
 [HOSTING.md](./HOSTING.md)).
 
+## Workspace sign-in
+
+Connect a workspace using [isent CLI](https://github.com/isent-dev/isent-cli), then run the stdio server with that profile.
+
+```sh
+isent workspace login --profile default
+npx -y isent-mcp --workspace default --list-tools
+```
+
+When configuring your MCP client, use `npx` as the command with arguments `["-y", "isent-mcp", "--workspace", "default"]`. The server uses the workspace permissions you approved. Add `--read-only` for a read-only connection or `--allow-destructive` to enable destructive tools. Pass attachments as base64 content. Use `isent workspace logout --profile default` to revoke the connection.
+
 ## Set up
 
 The quickest way is the isent CLI. It writes the config for Claude Desktop, Cursor and VS Code with the key of your
