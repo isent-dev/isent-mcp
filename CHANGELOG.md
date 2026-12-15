@@ -5,7 +5,7 @@
 
 ### Features
 
-* support inline email attachments ([#11](https://github.com/isent-dev/isent-mcp/issues/11)) ([011d34a](https://github.com/isent-dev/isent-mcp/commit/011d34a46a8006cc00c95ea53341d463d5f6dca3))
+* Supply an inline image with a content ID on a single send, then reference it with `cid:` in the HTML. Attachments without a content ID stay regular downloads. ([#11](https://github.com/isent-dev/isent-mcp/issues/11)) ([011d34a](https://github.com/isent-dev/isent-mcp/commit/011d34a46a8006cc00c95ea53341d463d5f6dca3))
 
 ## [1.2.0](https://github.com/isent-dev/isent-mcp/compare/v1.1.1...v1.2.0) (2026-12-15)
 
