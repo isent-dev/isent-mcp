@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/isent-dev/isent-mcp/compare/v1.1.0...v1.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **events:** Report partial automation acceptance in MCP ([4a90e24](https://github.com/isent-dev/isent-mcp/commit/4a90e24e9a11b3668018470ea33fdf30a871bc0b))
+
 ## [1.1.0](https://github.com/isent-dev/isent-mcp/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 
