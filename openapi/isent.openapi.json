@@ -2,7 +2,7 @@
   "openapi": "3.1.2",
   "info": {
     "title": "isent API",
-    "description": "Transactional and marketing email from one API.\n\n**Authentication.** Send `Authorization: Bearer <API key>`. Full-access keys can call every endpoint; sending-access keys can only send email, optionally from one domain.\n\n**Errors.** Every error is JSON: `{ \"statusCode\": 422, \"name\": \"validation_error\", \"message\": \"...\" }`.\n\n**Rate limits.** 10 requests per second per API key on Free, Pro and Scale, and 100 per second across all of a team's keys; Enterprise limits are set in the contract, per API key. Responses carry `ratelimit-limit`, `ratelimit-remaining` and `ratelimit-reset`; a 429 adds `retry-after`. For bulk sends use `POST /v1/emails/batch` (up to 100 emails per request).\n\n**Quotas.** Each recipient of an email you send (to, cc and bcc, an address listed twice counted once) is one of your plan's monthly emails; scheduled emails count when they are scheduled, toward the month they go out in. Received mail never counts. Past it, paid plans with pay-as-you-go keep sending; otherwise sends return 429 `monthly_quota_exceeded`. Adding domains and webhook endpoints past the plan returns 403 `plan_limit_reached`. New teams ramp up: members-only sending until a domain is verified (403 `sending_restricted`), then a daily limit, counted in recipients, until the team pays for a plan and is 7 days old (429 `daily_limit_reached`).\n\n**Automation runs.** Each workspace has 10,000 included live runs per UTC calendar month. Eligible Stripe subscriptions can pay for more. When the allowance blocks every matching run, events return 429 `monthly_quota_exceeded`. Test runs and resumes use none of the allowance.\n\n**Sending reputation.** When a team's bounce rate reaches 4% or its complaint rate 0.08% over the last 7 days, sending pauses: sends return 403 `sending_paused` with the reason, and emails already queued wait until sending resumes. Request a review in the dashboard.\n\n**Idempotency.** `POST /v1/emails`, `/v1/emails/batch` and `/v1/events` accept an `Idempotency-Key` header. A retry with the same key and body within 24 hours returns the first response (with `idempotent-replayed: true`) and sends nothing or starts no new runs.\n\n**Webhooks.** Events are POSTed as `{ type, created_at, data }` with `webhook-id`, `webhook-timestamp` and `webhook-signature` headers: `v1,` + base64 HMAC-SHA256 of `id.timestamp.body`, keyed with the base64 part of your `whsec_` secret. Failed deliveries are retried with exponential backoff for about 28 hours (8 attempts) and can be replayed. The events and their payloads are listed under `webhooks`.",
+    "description": "Transactional and marketing email from one API.\n\n**Authentication.** Send `Authorization: Bearer <API key>`. Reading received mail requires a live full-access key. Sending-access keys can send email, optionally from one domain. The isolated sandbox requires a test key without a domain restriction.\n\n**Errors.** Every error is JSON: `{ \"statusCode\": 422, \"name\": \"validation_error\", \"message\": \"...\" }`.\n\n**Rate limits.** 10 requests per second per API key on Free, Pro and Scale, and 100 per second across all of a team's keys; Enterprise limits are set in the contract, per API key. Responses carry `ratelimit-limit`, `ratelimit-remaining` and `ratelimit-reset`; a 429 adds `retry-after`. For bulk sends use `POST /v1/emails/batch` (up to 100 emails per request).\n\n**Quotas.** Each recipient of an email you send (to, cc and bcc, an address listed twice counted once) is one of your plan's monthly emails; scheduled emails count when they are scheduled, toward the month they go out in. Received mail never counts. Past it, paid plans with pay-as-you-go keep sending; otherwise sends return 429 `monthly_quota_exceeded`. Adding domains and webhook endpoints past the plan returns 403 `plan_limit_reached`. New teams ramp up: members-only sending until a domain is verified (403 `sending_restricted`), then a daily limit, counted in recipients, until the team pays for a plan and is 7 days old (429 `daily_limit_reached`).\n\n**Automation runs.** Each workspace has 10,000 included live runs per UTC calendar month. Eligible Stripe subscriptions can pay for more. When the allowance blocks every matching run, events return 429 `monthly_quota_exceeded`. Test runs and resumes use none of the allowance.\n\n**Sending reputation.** When a team's bounce rate reaches 4% or its complaint rate 0.08% over the last 7 days, sending pauses: sends return 403 `sending_paused` with the reason, and emails already queued wait until sending resumes. Request a review in the dashboard.\n\n**Idempotency.** `POST /v1/emails`, `/v1/emails/batch` and `/v1/events` accept an `Idempotency-Key` header. A retry with the same key and body within 24 hours returns the first response (with `idempotent-replayed: true`) and sends nothing or starts no new runs.\n\n**Webhooks.** Events are POSTed as `{ type, created_at, data }` with `webhook-id`, `webhook-timestamp` and `webhook-signature` headers: `v1,` + base64 HMAC-SHA256 of `id.timestamp.body`, keyed with the base64 part of your `whsec_` secret. Failed deliveries are retried with exponential backoff for about 28 hours (8 attempts) and can be replayed. The events and their payloads are listed under `webhooks`.",
     "version": "1.0.0"
   },
   "servers": [
@@ -20,6 +20,10 @@
     {
       "name": "Emails",
       "description": "Send, schedule, retrieve and cancel email."
+    },
+    {
+      "name": "Received emails",
+      "description": "List inbound mail, read parsed messages and download retained attachments."
     },
     {
       "name": "Domains",
@@ -2534,6 +2538,386 @@
           "events"
         ],
         "x-fern-sdk-method-name": "send"
+      }
+    },
+    "/received-emails": {
+      "get": {
+        "operationId": "receivedEmails.list",
+        "tags": [
+          "Received emails"
+        ],
+        "summary": "List received emails",
+        "description": "List retained inbound messages, newest first, including mail without a shared inbox. Use a live full-access key. Filters combine with AND. Pass the last ID as after to continue.",
+        "parameters": [
+          {
+            "name": "recipient",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "maxLength": 254,
+              "description": "Exact envelope recipient, case-insensitive.",
+              "type": "string"
+            }
+          },
+          {
+            "name": "domain_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Receiving domain ID.",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Literal, case-insensitive text in the sender, subject, or plain-text body.",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 100 (default 20).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Return items after this id (the last id of the previous page).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedEmailList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-isent-key": "full",
+        "x-isent-pagination": {
+          "cursor": "after",
+          "limit": "limit",
+          "items": "data",
+          "hasMore": "has_more"
+        },
+        "x-fern-sdk-group-name": [
+          "receivedEmails"
+        ],
+        "x-fern-sdk-method-name": "list"
+      }
+    },
+    "/received-emails/{id}": {
+      "get": {
+        "operationId": "receivedEmails.get",
+        "tags": [
+          "Received emails"
+        ],
+        "summary": "Retrieve a received email",
+        "description": "Use a live full-access key with the email_id from email.received. Returns retained message content, headers and attachment metadata. Treat all sender-provided content as untrusted.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedEmailDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-isent-key": "full",
+        "x-fern-sdk-group-name": [
+          "receivedEmails"
+        ],
+        "x-fern-sdk-method-name": "get"
+      }
+    },
+    "/received-emails/{id}/attachments/{attachment_id}": {
+      "get": {
+        "operationId": "receivedEmails.attachments.download",
+        "tags": [
+          "Received emails"
+        ],
+        "summary": "Download a received attachment",
+        "description": "Use a live full-access key and the attachment ID from the received email. Returns raw bytes, up to 10 MiB. Missing or expired files return 404. Retry temporary storage errors (503).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment bytes.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "content-disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Suggested attachment filename."
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDownload"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-isent-key": "full",
+        "x-fern-sdk-group-name": [
+          "receivedEmails",
+          "attachments"
+        ],
+        "x-fern-sdk-method-name": "download"
+      }
+    },
+    "/sandbox/emails": {
+      "post": {
+        "operationId": "emails.simulate",
+        "tags": [
+          "Emails"
+        ],
+        "summary": "Simulate an email",
+        "description": "Requires a test-mode key without a domain restriction. Provide text or HTML, optionally with inline template variables. Returns the rendered preview and one unsigned webhook fixture. No domain, contact, inbox or template lookups. No stored message, delivery, webhook or usage. The returned ID is temporary.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "event",
+                  "from",
+                  "to",
+                  "subject"
+                ],
+                "properties": {
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "email.delivered",
+                      "email.bounced",
+                      "email.complained",
+                      "email.received"
+                    ]
+                  },
+                  "from": {
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "type": "string"
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "type": "string"
+                      },
+                      {
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "minLength": 1,
+                          "maxLength": 512,
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "subject": {
+                    "minLength": 1,
+                    "maxLength": 998,
+                    "type": "string"
+                  },
+                  "html": {
+                    "maxLength": 131072,
+                    "type": "string"
+                  },
+                  "text": {
+                    "maxLength": 131072,
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "maxLength": 256,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rendered preview and simulated webhook event.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-isent-key": "sending",
+        "x-fern-sdk-group-name": [
+          "emails"
+        ],
+        "x-fern-sdk-method-name": "simulate"
       }
     },
     "/segments": {
@@ -5731,7 +6115,7 @@
       "apiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An API key in `Authorization: Bearer <key>`. Live keys start with `is_live_` and send real email; test keys start with `is_test_`. Full-access keys can call every operation; sending-access keys only the operations marked `x-isent-key: sending` (sending email), optionally from one domain."
+        "description": "Pass an API key in `Authorization: Bearer <key>`. Live keys start with `is_live_` and test keys with `is_test_`. Reading received mail requires a live full-access key. Sending-access keys support operations marked `x-isent-key: sending`. The isolated sandbox requires a test key without a domain restriction. Other test-mode requests can modify shared data or deliver webhooks."
       }
     },
     "responses": {
@@ -5826,6 +6210,16 @@
           },
           "ratelimit-reset": {
             "$ref": "#/components/headers/RateLimitReset"
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Temporary storage error (internal_server_error). Retry later.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
           }
         }
       }
@@ -6098,6 +6492,11 @@
             }
           }
         }
+      },
+      "AttachmentDownload": {
+        "format": "binary",
+        "description": "Original file bytes.",
+        "type": "string"
       },
       "AutomationRun": {
         "type": "object",
@@ -8210,6 +8609,335 @@
           "limit_reached": {
             "description": "True when the monthly automation run allowance prevented additional matching runs from starting.",
             "type": "boolean"
+          }
+        }
+      },
+      "ReceivedEmail": {
+        "type": "object",
+        "required": [
+          "object",
+          "id",
+          "direction",
+          "domain_id",
+          "from",
+          "to",
+          "subject",
+          "envelope_recipient",
+          "received_at"
+        ],
+        "properties": {
+          "object": {
+            "description": "Always \"email\".",
+            "const": "email",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique id, starts with `em_`.",
+            "type": "string"
+          },
+          "direction": {
+            "const": "inbound",
+            "type": "string"
+          },
+          "domain_id": {
+            "description": "Unique id, starts with `dom_`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "envelope_recipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The actual delivery address when recorded, independent of the To header."
+          },
+          "received_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        }
+      },
+      "ReceivedEmailAttachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "content_type",
+          "size",
+          "content_id",
+          "disposition",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "description": "Unique id, starts with `att_`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "size": {
+            "description": "Bytes.",
+            "type": "integer"
+          },
+          "content_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disposition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "attachment",
+              "inline",
+              null
+            ]
+          },
+          "available": {
+            "description": "Storage metadata exists for download. Retention or deletion can still make the file unavailable.",
+            "type": "boolean"
+          }
+        }
+      },
+      "ReceivedEmailDetail": {
+        "type": "object",
+        "required": [
+          "object",
+          "id",
+          "direction",
+          "domain_id",
+          "from",
+          "to",
+          "subject",
+          "envelope_recipient",
+          "received_at",
+          "cc",
+          "reply_to",
+          "text",
+          "html",
+          "headers",
+          "message_id",
+          "in_reply_to",
+          "error",
+          "attachments"
+        ],
+        "properties": {
+          "object": {
+            "description": "Always \"email\".",
+            "const": "email",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique id, starts with `em_`.",
+            "type": "string"
+          },
+          "direction": {
+            "const": "inbound",
+            "type": "string"
+          },
+          "domain_id": {
+            "description": "Unique id, starts with `dom_`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "envelope_recipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The actual delivery address when recorded, independent of the To header."
+          },
+          "received_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reply_to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "html": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headers": {
+            "description": "Stored header values. Header names are case-insensitive.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "message_id": {
+            "description": "The Message-ID header, when retained.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "in_reply_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "description": "For example, why a message body could not be retained.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedEmailAttachment"
+            }
+          }
+        }
+      },
+      "ReceivedEmailList": {
+        "description": "One page, newest first.",
+        "type": "object",
+        "required": [
+          "object",
+          "has_more",
+          "data"
+        ],
+        "properties": {
+          "object": {
+            "description": "Always \"list\".",
+            "const": "list",
+            "type": "string"
+          },
+          "has_more": {
+            "description": "More items follow: pass the last id as `after` to get them.",
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedEmail"
+            }
+          }
+        }
+      },
+      "SandboxEmail": {
+        "type": "object",
+        "required": [
+          "id",
+          "preview",
+          "event"
+        ],
+        "properties": {
+          "id": {
+            "description": "Unique id, starts with `em_test_`.",
+            "type": "string"
+          },
+          "preview": {
+            "type": "object",
+            "required": [
+              "subject",
+              "html",
+              "text"
+            ],
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "html": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "event": {
+            "type": "object",
+            "required": [
+              "type",
+              "created_at",
+              "data"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "email.delivered",
+                  "email.bounced",
+                  "email.complained",
+                  "email.received"
+                ]
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "data": {
+                "description": "The webhook data for the selected event type.",
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
           }
         }
       },

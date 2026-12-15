@@ -21,7 +21,7 @@ const HELP = `isent-mcp ${VERSION}: the isent email API as MCP tools, over stdio
 
 Usage: isent-mcp [options]
 
-By default the server registers the reads (except api_keys_list) and the send group. Every other tool that changes
+By default the server registers the reads (except API keys and received mail) and the send group. Every other tool that changes
 something is in a group that stays off until you enable it.
 
 Options:
