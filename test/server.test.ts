@@ -302,6 +302,30 @@ describe("isent-mcp over MCP (in memory)", () => {
       ]);
     });
 
+    it("preserves inline IDs on allowed file paths and base64 attachments", async () => {
+      const { client, calls } = await connect({ allowedFileDirs: [dir] });
+      const result = await client.callTool({
+        name: "emails_send",
+        arguments: {
+          to: "a@x.dev",
+          from: "b@y.dev",
+          subject: "Inline",
+          html: '<img src="cid:logo">',
+          attachments: [
+            { path: "invoice.pdf", content_id: "doc" },
+            { filename: "logo.png", content: "aGk=", content_id: "logo" },
+          ],
+        },
+      });
+      expect(result.isError).toBeFalsy();
+      expect(calls[0]?.body).toMatchObject({
+        attachments: [
+          { filename: "invoice.pdf", content_id: "doc", content: Buffer.from("pdf-bytes").toString("base64") },
+          { filename: "logo.png", content_id: "logo", content: "aGk=" },
+        ],
+      });
+    });
+
     it("refuses paths without --allowed-file-dirs, and outside it", async () => {
       const off = await connect({});
       const refused = await off.client.callTool({

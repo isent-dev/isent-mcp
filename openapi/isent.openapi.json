@@ -7396,6 +7396,10 @@
             "description": "MIME type.",
             "type": "string"
           },
+          "content_id": {
+            "description": "Inline Content-ID when supplied on send.",
+            "type": "string"
+          },
           "size": {
             "description": "Bytes.",
             "type": "integer"
@@ -9204,6 +9208,15 @@
                   "type": "string"
                 },
                 "content_type": {
+                  "type": "string"
+                },
+                "content_id": {
+                  "minLength": 1,
+                  "maxLength": 78,
+                  "description": "Unique inline attachment ID without angle brackets or cid:. Reference it in HTML as cid:logo.",
+                  "examples": [
+                    "logo"
+                  ],
                   "type": "string"
                 }
               }

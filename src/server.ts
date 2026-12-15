@@ -91,7 +91,7 @@ async function readAttachments(args: Record<string, unknown>, allowedFileDirs: r
   // Process file attachments sequentially so each read debits the shared 3 MiB budget before the next begins.
   const attachments: unknown[] = [];
   for (const raw of args.attachments) {
-    const attachment = raw as { path?: unknown; filename?: unknown; content?: unknown; content_type?: unknown };
+    const attachment = raw as { path?: unknown; filename?: unknown; content?: unknown; content_type?: unknown; content_id?: unknown };
     if (typeof attachment.path !== "string") {
       attachments.push(attachment);
       continue;
