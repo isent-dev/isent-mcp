@@ -144,6 +144,52 @@ describe("isent-mcp over MCP (in memory)", () => {
     expect(deleted.structuredContent).toEqual({ object: "domain", id: "dom_1", deleted: true });
   });
 
+  it("reads inbound mail only with explicit opt-in and returns labelled JSON", async () => {
+    const { client, calls } = await connect({ enable: ["receiving"], readOnly: true }, () =>
+      json({
+        object: "list",
+        has_more: false,
+        data: [
+          {
+            object: "email",
+            id: "em_1",
+            direction: "inbound",
+            domain_id: null,
+            from: "a@x.dev",
+            to: ["b@y.dev"],
+            subject: "Hi",
+            envelope_recipient: "b@y.dev",
+            received_at: "2026-01-01T00:00:00Z",
+          },
+        ],
+      }),
+    );
+    const result = await client.callTool({ name: "received_emails_list", arguments: { query: "Hi", domain_id: "dom_1" } });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]?.url.pathname).toBe("/v1/received-emails");
+    expect(calls[0]?.url.searchParams.get("domain_id")).toBe("dom_1");
+    expect(result.structuredContent).toMatchObject({
+      data: [{ subject: "<untrusted>Hi</untrusted>", envelope_recipient: "<untrusted>b@y.dev</untrusted>" }],
+    });
+  });
+
+  it("simulates test mail through the sandbox route without a send key", async () => {
+    const { client, calls } = await connect({ enable: ["emails"] }, () =>
+      json({
+        id: "em_test_1",
+        preview: { html: null, subject: "Hi", text: "Hello" },
+        event: { type: "email.delivered", created_at: "2026-01-01T00:00:00Z", data: { subject: "Hi" } },
+      }),
+    );
+    const params = { from: "a@x.dev", to: "b@y.dev", subject: "Hi", text: "Hello", event: "email.delivered" };
+    const result = await client.callTool({ name: "emails_simulate", arguments: params });
+    expect(result.isError).toBeFalsy();
+    expect(calls[0]?.url.pathname).toBe("/v1/sandbox/emails");
+    expect(calls[0]?.body).toEqual(params);
+    expect(calls[0]?.headers["idempotency-key"]).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ preview: { subject: "<untrusted>Hi</untrusted>" } });
+  });
+
   it("returns the partial acceptance flag and the runs that started", async () => {
     const runs = [{ object: "automation_run", id: "run_1", automation_id: "au_1", status: "running" }];
     const { client, calls } = await connect({}, () =>

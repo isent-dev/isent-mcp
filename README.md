@@ -1,7 +1,7 @@
 # isent-mcp
 
 The isent email API as [Model Context Protocol](https://modelcontextprotocol.io) tools, for AI agents and editors.
-It runs locally over stdio. It has one tool per API operation, generated from the isent OpenAPI document at build
+It runs locally over stdio. It has one tool per JSON API operation, generated from the isent OpenAPI document at build
 time, and every call goes through the [`isent`](../isent) TypeScript SDK.
 
 The hosted server, at `https://isent.dev/mcp` over Streamable HTTP, uses the same tool definitions (see
@@ -58,28 +58,30 @@ isent-mcp [--enable <groups>] [--read-only] [--allow-destructive] [--allowed-fil
 
 | Option | Effect |
 | --- | --- |
-| *(none)* | Registers the reads (except `api_keys_list`) and the `send` group: 22 of the 59 tools. |
+| *(none)* | Registers reads except received messages and API keys, plus the `send` group. |
 | `--enable <groups>` | Also registers these groups (see below). Comma-separated and repeatable; `all` enables every group. The `ISENT_MCP_ENABLE` environment variable takes the same list, and the two add up. An unknown name stops the server. |
 | `--allow-destructive` | Also registers the destructive tools of the groups that are on: deletes, `emails_cancel`, `broadcasts_cancel` and `webhooks_rotate_secret`. On its own it adds nothing. |
-| `--read-only` | Registers only the tools that change nothing (the GETs, and `api_keys_list` when `api_keys` is on). Wins over `--enable` and `--allow-destructive`. |
+| `--read-only` | Keeps only read operations in the enabled groups. Wins over `--enable` and `--allow-destructive`. |
 | `--allowed-file-dirs <dirs>` | Lets `emails_send` attach files from these directories on Linux and macOS (requires POSIX `O_NOFOLLOW`; on Windows pass base64 `content`). Comma- or path-delimiter-separated, and repeatable. |
 | `--api-key-env NAME` | Reads the API key from `NAME` instead of `ISENT_API_KEY`. |
 | `--list-tools` | Prints the names of the tools these options register, then exits. |
 
 `ISENT_BASE_URL` points the server at another API base URL, for example a local mock.
 
-A sending-only key works for `emails_send` and `emails_batch` only. Every other tool needs a full_access key, and the
-API answers `restricted_api_key` otherwise. Each tool's description says which key it needs.
+Use a live full-access key with `--enable receiving` to read inbound mail and attachment metadata.
+Binary downloads stay outside MCP. Use an SDK or `isent received-emails download` to save an attachment.
+Use a test key without domain restrictions with `--enable emails` for `emails_simulate`.
+The simulation returns a preview and an unsigned webhook sample without delivering mail.
 
 ### Tool groups
 
-An agent gets the tools it needs and nothing more. Reads are always on. Everything that changes something is in a
-group, and only `send` is on by default:
+Enable just the groups your agent needs.
 
 | Group | Tools | Default |
 | --- | --- | --- |
 | `send` | `emails_send`, `emails_batch`, `events_send` | on |
-| `emails` | `emails_update` (reschedule), `emails_cancel` | off |
+| `emails` | `emails_update` (reschedule), `emails_cancel`, `emails_simulate` | off |
+| `receiving` | `received_emails_list`, `received_emails_get` | off |
 | `domains` | `domains_create`, `domains_update`, `domains_verify`, `domains_delete` | off |
 | `contacts` | contact, contact topic, segment and topic writes | off |
 | `templates` | `templates_create`, `templates_update`, `templates_publish`, `templates_delete` | off |
@@ -190,7 +192,7 @@ The tool generator is a separate, dependency-free entry point, `isent-mcp/tools`
 - **MCP TypeScript SDK 2.4.0** (`@modelcontextprotocol/server`, `@modelcontextprotocol/client`), which implements
   that revision. The command serves through `serveStdio`, so 2026-07-28 clients negotiate through `server/discover`
   and clients on the 2025 `initialize` handshake still work.
-- **The isent OpenAPI document** (`openapi/isent.openapi.json`, OpenAPI 3.1, 59 operations).
+- **The isent OpenAPI document** (`openapi/isent.openapi.json`, OpenAPI 3.1).
 
 ## License
 

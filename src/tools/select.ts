@@ -1,13 +1,14 @@
 import type { GeneratedTool, OperationBinding, ToolDefinition } from "./generate";
 
 /**
- * The groups of tools, and what each one adds. Reads are always on, except `api_keys_list` (in `api_keys`). `send`
+ * The groups of tools, and what each one adds. Reads are always on, except received mail and API keys. `send`
  * is on by default; every other group stays off until the connection enables it. Deletes, cancels and secret
  * rotation also need `allowDestructive`, and only appear in a group that is on.
  */
 export const TOOL_GROUPS = {
   send: "emails_send, emails_batch and events_send. On by default.",
-  emails: "Reschedule (emails_update) and cancel (emails_cancel) scheduled emails.",
+  emails: "Simulate test email, reschedule or cancel scheduled emails.",
+  receiving: "Read incoming messages and attachment metadata with a live full-access key.",
   domains: "Add, change, verify and delete sending domains.",
   contacts: "Change contacts, their topic subscriptions, segments and topics.",
   templates: "Create, change, publish and delete templates.",
@@ -38,6 +39,9 @@ const OPERATION_GROUPS: ReadonlyMap<string, ToolGroup> = new Map<string, ToolGro
   ["events.send", "send"],
   ["emails.update", "emails"],
   ["emails.cancel", "emails"],
+  ["emails.simulate", "emails"],
+  ["receivedEmails.list", "receiving"],
+  ["receivedEmails.get", "receiving"],
   ["domains.create", "domains"],
   ["domains.update", "domains"],
   ["domains.verify", "domains"],
@@ -95,6 +99,7 @@ export const isDestructive = (tool: ToolDefinition): boolean => !isReadOnly(tool
 export function toolGroup(operation: Pick<OperationBinding, "operationId" | "method">): ToolGroup | "read" | null {
   const group = OPERATION_GROUPS.get(operation.operationId);
   if (group) return group;
+  if (operation.operationId.startsWith("receivedEmails.")) return null;
   return operation.method === "GET" ? "read" : null;
 }
 

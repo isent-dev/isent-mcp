@@ -545,6 +545,33 @@ exports[`generateTools > matches the snapshot of names, titles, arguments and an
   {
     "annotations": {
       "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Simulate an email",
+    },
+    "arguments": [
+      "event",
+      "from",
+      "to",
+      "subject",
+      "html",
+      "text",
+      "variables",
+    ],
+    "name": "emails_simulate",
+    "operation": "POST /sandbox/emails",
+    "output": "yes",
+    "required": [
+      "event",
+      "from",
+      "to",
+      "subject",
+    ],
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true,
       "readOnlyHint": false,
@@ -583,6 +610,40 @@ exports[`generateTools > matches the snapshot of names, titles, arguments and an
     "required": [
       "event",
     ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Retrieve a received email",
+    },
+    "arguments": [
+      "id",
+    ],
+    "name": "received_emails_get",
+    "operation": "GET /received-emails/{id}",
+    "output": "yes",
+    "required": [
+      "id",
+    ],
+  },
+  {
+    "annotations": {
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "List received emails",
+    },
+    "arguments": [
+      "recipient",
+      "domain_id",
+      "query",
+      "limit",
+      "after",
+    ],
+    "name": "received_emails_list",
+    "operation": "GET /received-emails",
+    "output": "yes",
+    "required": [],
   },
   {
     "annotations": {

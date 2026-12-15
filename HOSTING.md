@@ -24,7 +24,7 @@ const TOOLS: GeneratedTool[] = generateTools(spec); // once, at build or start-u
 
 ### `generateTools(document): GeneratedTool[]`
 
-This makes one tool per operation in an OpenAPI 3.1 document (60 for the current spec). The tools are sorted by name.
+The generator creates one tool per JSON operation, sorted by name. It omits binary downloads because MCP cannot apply text redaction to them.
 It throws on a remote or circular `$ref`, a path parameter that is not declared, a missing operationId, or two
 operations that map to one name.
 
@@ -67,8 +67,8 @@ Each `GeneratedTool` is `{ tool, operation }`.
 These are the gates, and both servers apply them the same way. Each operation is in a group (`toolGroup(operation)`,
 the list in `TOOL_GROUPS`):
 
-- Reads are always selected, except `api_keys_list`, which is in `api_keys`.
-- `send` (`emails_send`, `emails_batch`, `events_send`) is on by default. By default 22 tools are selected.
+- Reads are selected by default except `api_keys_list` and `received_emails_*`. The standalone server uses the opt-in `receiving` group for inbound list and get. Hosted servers with dedicated OAuth receiving tools should filter out generated `receivedEmails.*` operations before registration.
+- `send` (`emails_send`, `emails_batch`, `events_send`) is on by default. The sandbox tool `emails_simulate` requires `emails` and a test key without a domain restriction.
 - Every other write is in an opt-in group: `emails`, `domains`, `contacts`, `templates`, `broadcasts`, `webhooks`,
   `api_keys`, `suppressions`. `enable` turns groups on (`"all"` turns on every group).
 - A write that no group lists, such as an operation the spec gained since, is never selected. Put it in a group in
