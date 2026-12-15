@@ -144,6 +144,17 @@ describe("isent-mcp over MCP (in memory)", () => {
     expect(deleted.structuredContent).toEqual({ object: "domain", id: "dom_1", deleted: true });
   });
 
+  it("returns the partial acceptance flag and the runs that started", async () => {
+    const runs = [{ object: "automation_run", id: "run_1", automation_id: "au_1", status: "running" }];
+    const { client, calls } = await connect({}, () =>
+      json({ object: "event", event: "order.paid", contact_id: "con_1", runs, limit_reached: true }, 202),
+    );
+    const result = await client.callTool({ name: "events_send", arguments: { event: "order.paid", contact_id: "con_1" } });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toMatchObject({ limit_reached: true, runs });
+    expect(calls).toHaveLength(1);
+  });
+
   it("answers API errors as tool errors with the error name and request id", async () => {
     const { client } = await connect(
       {},
@@ -159,6 +170,13 @@ describe("isent-mcp over MCP (in memory)", () => {
     });
     expect(result.isError).toBe(true);
     expect(result.content).toEqual([{ type: "text", text: "invalid_from_address (422): Verify mail.acme.com first. Request id: req_9." }]);
+  });
+
+  it("reports the quota error when no matching automation can run", async () => {
+    const { client } = await connect({}, () => json({ statusCode: 429, name: "monthly_quota_exceeded", message: "No runs left." }, 429));
+    const result = await client.callTool({ name: "events_send", arguments: { event: "order.paid", contact_id: "con_1" } });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain("monthly_quota_exceeded (429)");
   });
 
   it("refuses invalid arguments before calling the API", async () => {
