@@ -1657,18 +1657,17 @@ export const verifyNpm = async (name, version, { repo = REPOSITORY, fetchImpl = 
   const id = `${name}@${version}`;
   const page = `https://www.npmjs.com/package/${name}/v/${version}`;
   const fail = (reason) => new NotVerified("npm", id, reason, page);
-  const pending = (reason) => new NpmProvenancePending("npm", id, reason, page);
   const meta = JSON.parse(exec("npm", ["view", id, "--json"]));
   const integrity = meta.dist?.integrity;
   const url = meta.dist?.attestations?.url;
-  if (!url) throw pending("it has no provenance attestation");
+  if (!url) throw fail("it has no provenance attestation");
   const attestations = await get(url, { fetchImpl });
-  if (attestations.status === 404) throw pending("its attestation bundle is not available yet");
+  if (attestations.status === 404) throw new NpmProvenancePending("npm", id, "its attestation bundle is not available yet (404)", page);
   if (attestations.status !== 200) throw fail(`its attestations could not be read (${attestations.status})`);
   const fetchedProvenances = (attestations.body.attestations ?? []).filter((a) =>
     String(a?.predicateType).startsWith("https://slsa.dev/provenance/"),
   );
-  if (fetchedProvenances.length === 0) throw pending("it has no SLSA provenance");
+  if (fetchedProvenances.length === 0) throw fail("it has no SLSA provenance");
   let auditedBundles;
   try {
     auditedBundles = audit(name, version, { tarball: meta.dist?.tarball, integrity, exec });
@@ -1888,8 +1887,7 @@ const checks = {
   npm: checkNpm,
 };
 
-const main = async ([registry, ...args]) => {
-  const check = checks[registry];
+export const checkRegistry = async ([registry, ...args], check = checks[registry]) => {
   if (!check) throw new Error(`usage: registry.mjs ${Object.keys(checks).join("|")} --version V ...`);
   const options = parseOptions(args);
   for (const key of [
@@ -1913,15 +1911,15 @@ const main = async ([registry, ...args]) => {
   const wait = Number(options.wait ?? 0);
   delete options.wait;
   const requirePublished = Boolean(options.requirePublished);
+  const waitForBundle = registry === "npm" && options.requirePublished === true && Number.isFinite(wait) && wait > 0;
   delete options.requirePublished;
   const deadline = Date.now() + wait * 1000;
   const checkRelease = async () => {
     try {
       return await check(options);
     } catch (error) {
-      // npm can list the package before its attestation reaches the public registry.
-      // This is only retryable after a publish, and never treated as permission to upload again.
-      if (registry === "npm" && requirePublished && wait > 0 && Date.now() < deadline && error instanceof NpmProvenancePending) {
+      // A listed npm version can precede its signed bundle. Only the post-publish gate may wait for that 404.
+      if (waitForBundle && error instanceof NpmProvenancePending && Date.now() < deadline) {
         return { published: false, note: `${options.name}@${options.version}: waiting for npm provenance` };
       }
       throw error;
@@ -1937,6 +1935,12 @@ const main = async ([registry, ...args]) => {
   if (requirePublished && !result.published) {
     throw new Error(`${options.version} is not published on ${registry} (${result.note})`);
   }
+  return { result, options };
+};
+
+const main = async (argv) => {
+  const [registry] = argv;
+  const { result, options } = await checkRegistry(argv);
   if (result.warning) annotate("warning", result.warningTitle ?? `${registry}: verified by owner`, result.warning);
   else console.log(result.note);
   // Packagist has no upload to skip (the tag in the mirror is the release), and npm is only a gate for JSR here.

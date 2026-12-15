@@ -153,6 +153,9 @@ API errors come back as tool results with `isError: true`, for example
 
 ### File attachments
 
+To display an inline image, give the attachment a unique bare `content_id` such as `logo`.
+Refer to it in HTML using `<img src="cid:logo">`. Both base64 and allowed local files support inline IDs.
+
 The attachments of `emails_send` normally carry their `content` in base64. When the server starts with
 `--allowed-file-dirs`, an attachment can give a `path` instead:
 
