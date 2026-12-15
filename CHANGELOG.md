@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/isent-dev/isent-mcp/compare/v1.1.1...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* Enable the optional `receiving` group to list and read inbound mail. Attachments are metadata only. Enable `emails` to simulate events with a test key without a domain restriction. ([#9](https://github.com/isent-dev/isent-mcp/issues/9)) ([8f925fa](https://github.com/isent-dev/isent-mcp/commit/8f925fa2ba8043346d70480db3dd4ee09fc10c6b))
+
 ## [1.1.1](https://github.com/isent-dev/isent-mcp/compare/v1.1.0...v1.1.1) (2026-12-15)
 
 
